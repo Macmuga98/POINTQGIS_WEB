@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html;charset=utf-8"/>
+    <title>QGIS Point Layer Statistics Presentation</title>
+    <!-- Chart.js CDN for online use -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- For offline use, download Chart.js from https://www.chartjs.org/ and replace the above line with:
+         <script src="path/to/local/chart.min.js"></script> -->
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #ffffff;
+            color: #003087;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .slide {
+            border: 2px solid #003087;
+            padding: 20px;
+            margin-bottom: 30px;
+            background-color: #ffffff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 20px;
+            color: #003087;
+        }
+        h2 {
+            font-size: 22px;
+            background-color: #003087;
+            color: #ffffff;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+        p {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        .chart-container {
+            max-width: 600px;
+            margin: 20px auto;
+            position: relative;
+        }
+        .insights {
+            background-color: #f0f4ff;
+            padding: 15px;
+            border-left: 4px solid #003087;
+            margin-top: 20px;
+        }
+        .insights ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .insights li {
+            margin-bottom: 10px;
+        }
+        canvas {
+            max-width: 100%;
+        }
+        .fallback-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .fallback-table th, .fallback-table td {
+            border: 1px solid #003087;
+            padding: 8px;
+            text-align: left;
+        }
+        .fallback-table th {
+            background-color: #003087;
+            color: #ffffff;
+        }
+        .fallback-table tr:nth-child(even) {
+            background-color: #f0f4ff;
+        }
+        .error-message {
+            color: #ff0000;
+            text-align: center;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Title Slide -->
+        <div class="slide">
+            <h1>QGIS Point Layer Statistics</h1>
+            <p style="text-align: center;">Analysis of Point Layer Attributes</p>
+            <p style="text-align: center;">Presented by [Your Name]</p>
+            <p style="text-align: center;">Date: August 4, 2025</p>
+        </div>
+
+        <!-- Overview Slide -->
+        <div class="slide">
+            <h2>Overview of Dataset</h2>
+            <p>The dataset contains 49 records across five fields: Category, Name of Collector, Name, Other, and Status. Below is a summary of key metrics:</p>
+            <ul>
+                <li><strong>Category</strong>: 10 unique values, no NULLs, majority "Others".</li>
+                <li><strong>Name of Collector</strong>: 4 unique collectors, no NULLs, majority "cosmaspeter92".</li>
+                <li><strong>Name</strong>: 48 unique values, no NULLs, majority "Generator".</li>
+                <li><strong>Other</strong>: 12 unique values, 34 NULLs, sparse data.</li>
+                <li><strong>Status</strong>: 2 unique values, 2 NULLs, majority "Active".</li>
+            </ul>
+        </div>
+
+        <!-- Graphical Analysis: Unique Values -->
+        <div class="slide">
+            <h2>Unique Values per Field</h2>
+            <p>This bar chart shows the number of unique values for each field, indicating data diversity.</p>
+            <div class="chart-container">
+                <canvas id="uniqueValuesChart"></canvas>
+                <p class="error-message" id="uniqueValuesError" style="display: none;">Chart failed to load. See table below for data.</p>
+                <table class="fallback-table">
+                    <tr><th>Field</th><th>Unique Values</th></tr>
+                    <tr><td>Category</td><td>10</td></tr>
+                    <tr><td>Name of Collector</td><td>4</td></tr>
+                    <tr><td>Name</td><td>48</td></tr>
+                    <tr><td>Other</td><td>12</td></tr>
+                    <tr><td>Status</td><td>2</td></tr>
+                </table>
+            </div>
+            <p><strong>Insight</strong>: The "Name" field has the highest diversity (48 unique values), while "Status" is the least diverse (2 unique values).</p>
+        </div>
+
+        <!-- Graphical Analysis: NULL vs NOT NULL -->
+        <div class="slide">
+            <h2>NULL vs NOT NULL Distribution</h2>
+            <p>These pie charts illustrate the proportion of NULL and NOT NULL values for each field.</p>
+            <div class="chart-container" style="display: flex; flex-wrap: wrap; justify-content: center;">
+                <!-- Category Pie Chart -->
+                <div style="width: 45%;">
+                    <canvas id="categoryPieChart"></canvas>
+                    <p class="error-message" id="categoryPieError" style="display: none;">Chart failed to load. See table below for data.</p>
+                    <table class="fallback-table">
+                        <tr><th>Category</th><th>Value</th></tr>
+                        <tr><td>NULL</td><td>0</td></tr>
+                        <tr><td>NOT NULL</td><td>49</td></tr>
+                    </table>
+                </div>
+                <!-- Name of Collector Pie Chart -->
+                <div style="width: 45%;">
+                    <canvas id="collectorPieChart"></canvas>
+                    <p class="error-message" id="collectorPieError" style="display: none;">Chart failed to load. See table below for data.</p>
+                    <table class="fallback-table">
+                        <tr><th>Name of Collector</th><th>Value</th></tr>
+                        <tr><td>NULL</td><td>0</td></tr>
+                        <tr><td>NOT NULL</td><td>49</td></tr>
+                    </table>
+                </div>
+                <!-- Name Pie Chart -->
+                <div style="width: 45%;">
+                    <canvas id="namePieChart"></canvas>
+                    <p class="error-message" id="namePieError" style="display: none;">Chart failed to load. See table below for data.</p>
+                    <table class="fallback-table">
+                        <tr><th>Name</th><th>Value</th></tr>
+                        <tr><td>NULL</td><td>0</td></tr>
+                        <tr><td>NOT NULL</td><td>49</td></tr>
+                    </table>
+                </div>
+                <!-- Other Pie Chart -->
+                <div style="width: 45%;">
+                    <canvas id="otherPieChart"></canvas>
+                    <p class="error-message" id="otherPieError" style="display: none;">Chart failed to load. See table below for data.</p>
+                    <table class="fallback-table">
+                        <tr><th>Other</th><th>Value</th></tr>
+                        <tr><td>NULL</td><td>34</td></tr>
+                        <tr><td>NOT NULL</td><td>15</td></tr>
+                    </table>
+                </div>
+                <!-- Status Pie Chart -->
+                <div style="width: 45%;">
+                    <canvas id="statusPieChart"></canvas>
+                    <p class="error-message" id="statusPieError" style="display: none;">Chart failed to load. See table below for data.</p>
+                    <table class="fallback-table">
+                        <tr><th>Status</th><th>Value</th></tr>
+                        <tr><td>NULL</td><td>2</td></tr>
+                        <tr><td>NOT NULL</td><td>47</td></tr>
+                    </table>
+                </div>
+            </div>
+            <p><strong>Insight</strong>: The "Other" field has a significant number of NULL values (69.39%), indicating potential data collection gaps.</p>
+        </div>
+
+        <!-- Graphical Analysis: Mean Length -->
+        <div class="slide">
+            <h2>Mean Length of Values</h2>
+            <p>This bar chart compares the average length of non-NULL values across fields.</p>
+            <div class="chart-container">
+                <canvas id="meanLengthChart"></canvas>
+                <p class="error-message" id="meanLengthError" style="display: none;">Chart failed to load. See table below for data.</p>
+                <table class="fallback-table">
+                    <tr><th>Field</th><th>Mean Length (Characters)</th></tr>
+                    <tr><td>Category</td><td>9.244898</td></tr>
+                    <tr><td>Name of Collector</td><td>12.877551</td></tr>
+                    <tr><td>Name</td><td>12.408163</td></tr>
+                    <tr><td>Other</td><td>3.040816</td></tr>
+                    <tr><td>Status</td><td>5.755102</td></tr>
+                </table>
+            </div>
+            <p><strong>Insight</strong>: "Name of Collector" and "Name" have the longest average lengths, suggesting more descriptive entries, while "Other" has a low mean length due to many NULLs.</p>
+        </div>
+
+        <!-- Key Insights Slide -->
+        <div class="slide">
+            <h2>Key Insights</h2>
+            <div class="insights">
+                <ul>
+                    <li><strong>High Diversity in Names</strong>: The "Name" field has 48 unique values out of 49 records, indicating nearly unique identifiers for each point.</li>
+                    <li><strong>Data Gaps in Other</strong>: 69.39% of "Other" field values are NULL, suggesting incomplete data collection or unclear field purpose.</li>
+                    <li><strong>Status Uniformity</strong>: Most records (47/49) are marked "Active", but 2 NULLs indicate minor inconsistencies.</li>
+                    <li><strong>Collector Consistency</strong>: Only 4 unique collectors, with "cosmaspeter92" dominating, suggesting centralized data collection.</li>
+                    <li><strong>Category Distribution</strong>: "Others" is the majority category, which may indicate a need for more specific categorization.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Conclusion Slide -->
+        <div class="slide">
+            <h2>Conclusion and Recommendations</h2>
+            <p>The dataset is robust with no NULLs in Category, Name, and Name of Collector, but the "Other" field requires attention due to significant missing data. Recommendations:</p>
+            <ul>
+                <li>Review the "Other" field to clarify its purpose or improve data collection processes.</li>
+                <li>Validate the 2 NULLs in the "Status" field to ensure completeness.</li>
+                <li>Consider refining the "Category" field to reduce reliance on the vague "Others" category.</li>
+                <li>Leverage the high uniqueness in the "Name" field for precise spatial analysis.</li>
+            </ul>
+            <p style="text-align: center;">group number Three</p>
+        </div>
+    </div>
+
+    <script>
+        // Check if Chart.js is loaded
+        if (typeof Chart === 'undefined') {
+            document.getElementById('uniqueValuesError').style.display = 'block';
+            document.getElementById('categoryPieError').style.display = 'block';
+            document.getElementById('collectorPieError').style.display = 'block';
+            document.getElementById('namePieError').style.display = 'block';
+            document.getElementById('otherPieError').style.display = 'block';
+            document.getElementById('statusPieError').style.display = 'block';
+            document.getElementById('meanLengthError').style.display = 'block';
+        } else {
+            // Unique Values Bar Chart
+            new Chart(document.getElementById('uniqueValuesChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Category', 'Name of Collector', 'Name', 'Other', 'Status'],
+                    datasets: [{
+                        label: 'Unique Values',
+                        data: [10, 4, 48, 12, 2],
+                        backgroundColor: '#003087',
+                        borderColor: '#003087',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'Number of Unique Values' } },
+                        x: { title: { display: true, text: 'Fields' } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // Category Pie Chart
+            new Chart(document.getElementById('categoryPieChart'), {
+                type: 'pie',
+                data: {
+                    labels: ['NULL', 'NOT NULL'],
+                    datasets: [{ data: [0, 49], backgroundColor: ['#d3d3d3', '#003087'], borderColor: '#ffffff', borderWidth: 2 }]
+                },
+                options: { plugins: { title: { display: true, text: 'Category' }, legend: { position: 'bottom' } } }
+            });
+
+            // Name of Collector Pie Chart
+            new Chart(document.getElementById('collectorPieChart'), {
+                type: 'pie',
+                data: {
+                    labels: ['NULL', 'NOT NULL'],
+                    datasets: [{ data: [0, 49], backgroundColor: ['#d3d3d3', '#003087'], borderColor: '#ffffff', borderWidth: 2 }]
+                },
+                options: { plugins: { title: { display: true, text: 'Name of Collector' }, legend: { position: 'bottom' } } }
+            });
+
+            // Name Pie Chart
+            new Chart(document.getElementById('namePieChart'), {
+                type: 'pie',
+                data: {
+                    labels: ['NULL', 'NOT NULL'],
+                    datasets: [{ data: [0, 49], backgroundColor: ['#d3d3d3', '#003087'], borderColor: '#ffffff', borderWidth: 2 }]
+                },
+                options: { plugins: { title: { display: true, text: 'Name' }, legend: { position: 'bottom' } } }
+            });
+
+            // Other Pie Chart
+            new Chart(document.getElementById('otherPieChart'), {
+                type: 'pie',
+                data: {
+                    labels: ['NULL', 'NOT NULL'],
+                    datasets: [{ data: [34, 15], backgroundColor: ['#d3d3d3', '#003087'], borderColor: '#ffffff', borderWidth: 2 }]
+                },
+                options: { plugins: { title: { display: true, text: 'Other' }, legend: { position: 'bottom' } } }
+            });
+
+            // Status Pie Chart
+            new Chart(document.getElementById('statusPieChart'), {
+                type: 'pie',
+                data: {
+                    labels: ['NULL', 'NOT NULL'],
+                    datasets: [{ data: [2, 47], backgroundColor: ['#d3d3d3', '#003087'], borderColor: '#ffffff', borderWidth: 2 }]
+                },
+                options: { plugins: { title: { display: true, text: 'Status' }, legend: { position: 'bottom' } } }
+            });
+
+            // Mean Length Bar Chart
+            new Chart(document.getElementById('meanLengthChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Category', 'Name of Collector', 'Name', 'Other', 'Status'],
+                    datasets: [{
+                        label: 'Mean Length',
+                        data: [9.244898, 12.877551, 12.408163, 3.040816, 5.755102],
+                        backgroundColor: '#003087',
+                        borderColor: '#003087',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'Mean Length (Characters)' } },
+                        x: { title: { display: true, text: 'Fields' } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
